@@ -9,12 +9,22 @@ on:
 
 permissions:
   contents: read
-  id-token: write # the broker reads this job's GitHub OIDC token
 
 jobs:
   verify:
+    if: >-
+      github.repository == 'CristianNichifor/romania-budget-dashboard' &&
+      ((github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev'))
     runs-on: ubuntu-latest
     steps:
+      # Actions expression comparisons ignore case. Enforce exact refs before checkout.
+      - name: Require an allowed deployment event
+        run: |
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            push:refs/heads/main|push:refs/heads/dev|workflow_dispatch:refs/heads/dev) ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -30,6 +40,9 @@ jobs:
 
   deploy:
     needs: verify
+    permissions:
+      contents: read
+      id-token: write # Only this job may request a broker token.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
