@@ -4,7 +4,7 @@
   "description": "Tablou de bord cetățenesc pentru bugetul consolidat al României — demo cu date statice (Open Budget 2026, INS, BNR)",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.3.4",
+  "packageManager": "pnpm@12.10.0",
   "engines": {
     "node": ">=20.19.0",
     "pnpm": ">=10.0.0"

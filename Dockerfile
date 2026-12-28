@@ -1,7 +1,7 @@
 # Build stage: install deps and produce the static bundle.
 FROM node:22-alpine AS build
 
-ARG PNPM_VERSION=12.3.4
+ARG PNPM_VERSION=12.10.0
 ARG VITE_API_BASE_URL=http://localhost:3000
 
 ENV HUSKY=0

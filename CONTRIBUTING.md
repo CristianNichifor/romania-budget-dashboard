@@ -6,7 +6,7 @@ publishing and Cloudflare releases are maintainer operations.
 
 ## Local setup (no credentials)
 
-Use Node 22 (`.nvmrc`, the version CI, deploy and the Docker image use) and the pnpm version in `package.json` (`12.3.4`). Public npm
+Use Node 22 (`.nvmrc`, the version CI, deploy and the Docker image use) and the pnpm version in `package.json` (`12.10.0`). Public npm
 packages are sufficient; no private handbook, 1Password, Cloudflare login or API
 token is needed. If your personal npm config requires authentication, use
 `npm_config_userconfig=/dev/null pnpm install --frozen-lockfile`.
