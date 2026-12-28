@@ -94,3 +94,9 @@ from the repository root with `bash scripts/package-candidate.sh <new-directory>
 and run `node scripts/check-candidate.mjs <new-directory>`. The packager reads
 the standard Actions repository, ref, SHA, run ID and attempt variables.
 Locally supplied metadata is suitable only for testing.
+
+The existing Cloudflare deployment workflow allows pushes to `dev` and
+`main` and manual dispatch on `dev` only. Its verification job must pass
+before the deployment job can request an OIDC token. A push to `main`
+still deploys production under the current policy. Hardware-backed release
+authorization and independent staging verification remain separate cutover work.

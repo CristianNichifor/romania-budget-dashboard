@@ -26,6 +26,7 @@ jobs:
           HUSKY: 0
       - name: Check (typecheck, lint, test, format)
         run: pnpm check
+      - run: node --test scripts/candidate.test.mjs
       - name: Build
         run: pnpm build
 

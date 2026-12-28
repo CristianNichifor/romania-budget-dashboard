@@ -75,3 +75,36 @@ test("package only the checked-out dev SHA and bind the exact payload", (t) => {
     }
   );
 });
+
+test("only verified deployments have OIDC and manual runs target dev only", () => {
+  const workflow = readFileSync(
+    ".github/workflows/deploy-cloudflare.yml",
+    "utf8"
+  );
+  const [unprivileged, deploy] = workflow.split("\n  deploy:\n");
+  assert.doesNotMatch(unprivileged, /id-token|write-all/);
+  assert.match(
+    deploy,
+    /^    needs: verify\n    permissions:\n      contents: read\n      id-token: write/
+  );
+  assert.doesNotMatch(deploy, /^    if:/m); // Keep the implicit success() dependency.
+  const gate = unprivileged.match(
+    /          (case "\$GITHUB_EVENT_NAME:\$GITHUB_REF" in[\s\S]*?esac)/
+  )[1];
+  for (const [event, ref, expected] of [
+    ["push", "refs/heads/main", 0],
+    ["push", "refs/heads/dev", 0],
+    ["workflow_dispatch", "refs/heads/dev", 0],
+    ["workflow_dispatch", "refs/heads/main", 1],
+    ["workflow_dispatch", "refs/heads/DEV", 1],
+    ["workflow_dispatch", "refs/tags/dev", 1],
+    ["push", "refs/tags/main", 1],
+    ["push", "refs/heads/feature", 1],
+    ["pull_request", "refs/heads/dev", 1],
+  ]) {
+    const { status } = spawnSync("bash", ["-c", gate], {
+      env: { GITHUB_EVENT_NAME: event, GITHUB_REF: ref },
+    });
+    assert.equal(status, expected, event + " " + ref);
+  }
+});
