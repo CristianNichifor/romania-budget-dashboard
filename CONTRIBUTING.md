@@ -69,3 +69,28 @@ acceptance criteria. In PRs include the cause, commands/results, fixture changes
 UI evidence when relevant, and any unrun checks or environment limitations.
 Use focused Conventional Commits and preserve Husky hooks. Check existing issues
 and PRs for overlap before starting.
+
+## Staging candidate
+
+The release-candidate workflow tests a push to `dev` or a manual run on that branch.
+It checks out the event SHA, runs the checks and browser suite, and builds the
+dashboard once. An explicitly empty `VITE_API_BASE_URL` makes remote requests
+relative to the page origin, so staging and production can each route `/api/`
+to their own backend without changing the dashboard bytes. The browser smoke
+test extracts the archive and intercepts the summary request on a local origin.
+
+The 14-day artifact `candidate-<sha>-<run_id>-<run_attempt>` contains
+`candidate.tar.gz` (the contents of `dist/` at the archive root) and a sibling
+`candidate.json`. Its SHA-256 covers that tarball, not the Actions wrapper.
+Before staging, independently verify the repository, workflow, successful run,
+attempt, dev ref, commit and digest. The staging gate field declares intent.
+This workflow has no deploy credentials and supplies neither staging evidence
+nor owner approval. Existing deployments still build separately until cutover.
+
+On Linux with GNU tar and jq, run `node --test scripts/candidate.test.mjs`
+for archive and input checks. For an offline smoke test after installing Chromium,
+run `VITE_DATA_MODE=remote VITE_API_BASE_URL='' pnpm build`, then package
+from the repository root with `bash scripts/package-candidate.sh <new-directory>`
+and run `node scripts/check-candidate.mjs <new-directory>`. The packager reads
+the standard Actions repository, ref, SHA, run ID and attempt variables.
+Locally supplied metadata is suitable only for testing.
